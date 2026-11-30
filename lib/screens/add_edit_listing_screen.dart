@@ -127,6 +127,8 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Listing' : 'Add New Listing'),
         centerTitle: true,
+        backgroundColor: const Color(0xFFCB7087),
+        foregroundColor: Colors.white,
       ),
 
       body: SingleChildScrollView(

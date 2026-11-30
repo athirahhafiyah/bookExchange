@@ -76,7 +76,12 @@ class MyListingsScreen extends StatelessWidget {
     final listings = myBooks;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Listings'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('My Listings'),
+        centerTitle: true,
+        backgroundColor: const Color(0xFFCB7087),
+        foregroundColor: Colors.white,
+      ),
 
       body: Padding(
         padding: const EdgeInsets.all(16),

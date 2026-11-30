@@ -40,7 +40,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book Exchange'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Book Exchange'),
+        centerTitle: true,
+        backgroundColor: const Color(0xFFCB7087),
+        foregroundColor: Colors.white,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
