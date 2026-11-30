@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../models/book.dart';
 import '../widgets/condition_badge.dart';
 
 class HomeScreen extends StatefulWidget {
   final List<Book> books;
   final ValueChanged<String> onToggleFavorite;
+  final ValueChanged<Book> onBookTap;
 
   const HomeScreen({
     super.key,
     required this.books,
     required this.onToggleFavorite,
+    required this.onBookTap,
   });
 
   @override
@@ -26,21 +29,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final filteredBooks = widget.books.where((book) {
-      final matchesSearch = book.title
-              .toLowerCase()
-              .contains(_searchQuery.toLowerCase()) ||
+      final matchesSearch =
+          book.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           book.category.toLowerCase().contains(_searchQuery.toLowerCase());
       final matchesFav = !_favouritesOnly || book.isFavorite;
-      final matchesCondition = _selectedCondition == 'All' ||
+      final matchesCondition =
+          _selectedCondition == 'All' ||
           book.condition.toLowerCase() == _selectedCondition.toLowerCase();
       return matchesSearch && matchesFav && matchesCondition;
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Book Exchange'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Book Exchange'), centerTitle: true),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -92,9 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 12),
             Text(
               'Available Books (${filteredBooks.length})',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
+              style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -122,8 +120,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             title: Text(
                               book.title,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             subtitle: Padding(
                               padding: const EdgeInsets.only(top: 6),
@@ -151,13 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   widget.onToggleFavorite(book.bookID),
                             ),
                             onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Selected: ${book.title} (Book Details screen)',
-                                  ),
-                                ),
-                              );
+                              widget.onBookTap(book);
                             },
                           ),
                         );
