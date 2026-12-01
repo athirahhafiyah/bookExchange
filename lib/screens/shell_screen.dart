@@ -3,6 +3,7 @@ import 'package:book_exchange/models/book.dart';
 import 'package:book_exchange/screens/home_screen.dart';
 import 'package:book_exchange/screens/my_listings_screen.dart';
 import 'package:book_exchange/screens/profile_screen.dart';
+import 'package:book_exchange/screens/book_details_screen.dart';
 
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
@@ -48,38 +49,9 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 
   void _openBookDetails(Book book) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(book.title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Category: ${book.category}'),
-            const SizedBox(height: 6),
-            Text('Condition: ${book.condition}'),
-            const SizedBox(height: 6),
-            Text('Price: RM ${book.price.toStringAsFixed(2)}'),
-            const SizedBox(height: 6),
-            Text('Status: ${book.status}'),
-            const SizedBox(height: 12),
-            Text(book.description),
-            const Divider(height: 20),
-            Text(
-              'Seller: ${book.sellerName}',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Text('Contact: ${book.sellerContact}'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => BookDetailsScreen(book: book)),
     );
   }
 

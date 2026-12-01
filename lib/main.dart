@@ -10,7 +10,8 @@ class CampusBuddyKictApp extends StatelessWidget {
     return MaterialApp(
       title: 'Campus Buddy KICT',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFCB7087)),
+        scaffoldBackgroundColor: const Color(0xFFFFF7F8),
       ),
       home: const ShellScreen(),
     );

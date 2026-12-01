@@ -29,123 +29,129 @@ class BookDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Book Details'), centerTitle: true),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Book cover placeholder
-            Center(
-              child: Container(
-                width: 180,
-                height: 220,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.menu_book,
-                  size: 90,
-                  color: Colors.teal,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Book title
-            Text(
-              book.title,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Price and condition
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ConditionBadge(condition: book.condition),
-
-                Text(
-                  'RM ${book.price.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.teal,
+      body: ScrollConfiguration(
+        behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Book cover placeholder
+              Center(
+                child: Container(
+                  width: 180,
+                  height: 220,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.menu_book,
+                    size: 90,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
-              ],
-            ),
+              ),
 
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            const Divider(),
+              // Book title
+              Text(
+                book.title,
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
 
-            // Book information
-            const Text(
-              'Book Information',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+              const SizedBox(height: 12),
 
-            const SizedBox(height: 12),
+              // Price and condition
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ConditionBadge(condition: book.condition),
+                  Text(
+                    'RM ${book.price.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ],
+              ),
 
-            _buildInfoRow(Icons.tag, 'Book ID', book.bookID),
+              const SizedBox(height: 24),
+              const Divider(),
 
-            _buildInfoRow(Icons.category, 'Category', book.category),
+              // Book information
+              const Text(
+                'Book Information',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
 
-            _buildInfoRow(Icons.inventory_2_outlined, 'Status', book.status),
+              const SizedBox(height: 12),
 
-            const SizedBox(height: 16),
+              _buildInfoRow(Icons.tag, 'Book ID', book.bookID),
+              _buildInfoRow(Icons.category, 'Category', book.category),
+              _buildInfoRow(Icons.inventory_2_outlined, 'Status', book.status),
 
-            // Description
-            const Text(
-              'Description',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+              const SizedBox(height: 16),
 
-            const SizedBox(height: 8),
+              // Description
+              const Text(
+                'Description',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
 
-            Text(book.description, style: const TextStyle(fontSize: 15)),
+              const SizedBox(height: 8),
 
-            const SizedBox(height: 24),
+              Text(book.description, style: const TextStyle(fontSize: 15)),
 
-            const Divider(),
+              const SizedBox(height: 24),
+              const Divider(),
 
-            // Seller information
-            const Text(
-              'Seller Information',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+              // Seller information
+              const Text(
+                'Seller Information',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            _buildInfoRow(Icons.person_outline, 'Seller Name', book.sellerName),
+              _buildInfoRow(
+                Icons.person_outline,
+                'Seller Name',
+                book.sellerName,
+              ),
 
-            _buildInfoRow(Icons.phone_outlined, 'Contact', book.sellerContact),
+              _buildInfoRow(
+                Icons.phone_outlined,
+                'Contact',
+                book.sellerContact,
+              ),
 
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            // E6: Copy contact details button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => _copyContactDetails(context),
-                icon: const Icon(Icons.copy),
-                label: const Text('Copy Contact Details'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+              // E6: Copy contact details button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _copyContactDetails(context),
+                  icon: const Icon(Icons.copy),
+                  label: const Text('Copy Contact Details'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
                 ),
               ),
-            ),
 
-            const SizedBox(height: 16),
-          ],
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );
