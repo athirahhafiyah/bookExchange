@@ -1,8 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:book_exchange/screens/about_screen.dart';
 
+import '../models/book.dart';
+
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final List<Book> books;
+  final String sellerContact;
+  final ValueChanged<String> onContactChanged;
+
+  const ProfileScreen({
+    super.key,
+    required this.books,
+    required this.sellerContact,
+    required this.onContactChanged,
+  });
+
+  static const String currentUser = 'Nurin Arissa';
+
+  List<Book> get myBooks {
+    return books.where((book) {
+      return book.sellerName.trim().toLowerCase() == currentUser.toLowerCase();
+    }).toList();
+  }
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -11,37 +30,65 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   String _nickname = 'Nurin Arissa';
   String _matricNo = '2314321';
-  String _phoneNo = '011-4210778';
 
   final _nicknameCtrl = TextEditingController();
   final _matricNoCtrl = TextEditingController();
-  final _phoneNoCtrl = TextEditingController();
+  final _contactCtrl = TextEditingController();
   bool _editing = false;
 
-  final int _listedCount = 5;
-  final int _soldCount = 4;
-
+  int _ringIndex = 0;
+  final _ringColors = [
+    const Color(0xFFCB7087), // Dusty Rose
+    const Color(0xFF8DB8A5), // Sage Green
+    const Color(0xFF9B9BCB), // Muted Lavender
+  ];
   @override
   void initState() {
     super.initState();
     _nicknameCtrl.text = _nickname;
     _matricNoCtrl.text = _matricNo;
-    _phoneNoCtrl.text = _phoneNo;
+    _contactCtrl.text = widget.sellerContact;
   }
 
   @override
   void dispose() {
     _nicknameCtrl.dispose();
     _matricNoCtrl.dispose();
-    _phoneNoCtrl.dispose();
+    _contactCtrl.dispose();
     super.dispose();
+  }
+
+  List<Book> get myBooks {
+    return widget.books.where((book) {
+      return book.sellerName.trim().toLowerCase() == 'nurin arissa';
+    }).toList();
+  }
+
+  int get _listedCount => myBooks.length;
+
+  int get _soldCount {
+    return myBooks
+        .where((book) => book.status.trim().toLowerCase() == 'sold')
+        .length;
+  }
+
+  int get _availableCount {
+    return myBooks
+        .where((book) => book.status.trim().toLowerCase() == 'available')
+        .length;
+  }
+
+  double get _soldBooksValue {
+    return myBooks
+        .where((book) => book.status.trim().toLowerCase() == 'sold')
+        .fold(0.0, (total, book) => total + book.price);
   }
 
   Future<void> _showEditDialog() async {
     // Load current values into the text fields before opening
     _nicknameCtrl.text = _nickname;
     _matricNoCtrl.text = _matricNo;
-    _phoneNoCtrl.text = _phoneNo;
+    _contactCtrl.text = widget.sellerContact;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -62,9 +109,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               TextField(
-                controller: _phoneNoCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone No.'),
+                controller: _contactCtrl,
+                decoration: const InputDecoration(labelText: 'Contact Details'),
               ),
             ],
           ),
@@ -93,10 +139,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (_matricNoCtrl.text.trim().isNotEmpty) {
           _matricNo = _matricNoCtrl.text.trim();
         }
-        if (_phoneNoCtrl.text.trim().isNotEmpty) {
-          _phoneNo = _phoneNoCtrl.text.trim();
-        }
       });
+
+      widget.onContactChanged(_contactCtrl.text.trim());
     }
   }
 
@@ -120,13 +165,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // Profile icon
-                const CircleAvatar(
-                  radius: 37,
-                  backgroundColor: Color(0xFFCB7087),
+                GestureDetector(
+                  onDoubleTap: () =>
+                      setState(() => _ringIndex = (_ringIndex + 1) % 3),
                   child: CircleAvatar(
-                    radius: 34,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, size: 37, color: Colors.black),
+                    radius: 37,
+                    backgroundColor: _ringColors[_ringIndex],
+                    child: const CircleAvatar(
+                      radius: 34,
+                      backgroundImage: NetworkImage(
+                        'https://picsum.photos/200',
+                      ),
+                    ),
                   ),
                 ),
 
@@ -151,6 +201,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           fontWeight: FontWeight.normal,
                         ),
                       ),
+                      const SizedBox(height: 6),
+                      Text(
+                        widget.sellerContact.isEmpty
+                            ? 'No contact details added'
+                            : widget.sellerContact,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.grey[700],
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -170,9 +230,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(width: 12),
                 _buildStatCard(
+                  label: 'Available Books',
+                  count: _availableCount.toString(),
+                  icon: Icons.check_circle,
+                ),
+                const SizedBox(width: 12),
+                _buildStatCard(
                   label: 'Sold Books',
                   count: _soldCount.toString(),
-                  icon: Icons.check_circle,
+                  icon: Icons.sell,
+                ),
+                const SizedBox(width: 12),
+                _buildStatCard(
+                  label: 'Value of Sold Books',
+                  count: 'RM ${_soldBooksValue.toStringAsFixed(2)}',
+                  icon: Icons.payments,
                 ),
               ],
             ),
@@ -185,6 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: ListTile(
                 leading: Icon(Icons.settings),
                 title: Text('Accounts Settings'),
+                subtitle: Text('Update your profile here'),
                 trailing: Icon(Icons.chevron_right),
                 onTap: _showEditDialog,
               ),

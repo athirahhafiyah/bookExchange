@@ -15,6 +15,13 @@ class ShellScreen extends StatefulWidget {
 class _ShellScreenState extends State<ShellScreen> {
   int _tab = 0;
   final List<Book> _books = List.of(sampleBooks);
+  String _sellerContact = '';
+
+  void _updateSellerContact(String contact) {
+    setState(() {
+      _sellerContact = contact;
+    });
+  }
 
   void _toggleFavorite(String bookID) {
     setState(() {
@@ -68,15 +75,20 @@ class _ShellScreenState extends State<ShellScreen> {
           ),
           MyListingsScreen(
             books: _books,
+            sellerContact: _sellerContact,
             onAddListing: _addListing,
             onUpdateListing: _updateListing,
             onDeleteListing: _deleteListing,
           ),
-          const ProfileScreen(),
+          ProfileScreen(
+            books: _books,
+            sellerContact: _sellerContact,
+            onContactChanged: _updateSellerContact,
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xFFF7E3E8),
+        backgroundColor: const Color.fromARGB(255, 255, 253, 253),
         indicatorColor: const Color(0xFFCB7087).withValues(alpha: 0.25),
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),

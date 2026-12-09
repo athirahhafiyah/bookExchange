@@ -8,7 +8,7 @@ class CampusBuddyKictApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Campus Buddy KICT',
+      title: 'Book Exchange',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFCB7087)),
         scaffoldBackgroundColor: const Color(0xFFFFF7F8),

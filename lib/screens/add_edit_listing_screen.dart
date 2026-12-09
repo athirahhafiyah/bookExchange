@@ -5,11 +5,13 @@ import '../models/book.dart';
 class AddEditListingScreen extends StatefulWidget {
   final List<Book> books;
   final Book? existingBook;
+  final String sellerContact;
 
   const AddEditListingScreen({
     super.key,
     required this.books,
     this.existingBook,
+    required this.sellerContact,
   });
 
   @override
@@ -51,7 +53,9 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
       text: book?.price.toString() ?? '',
     );
 
-    _contactController = TextEditingController(text: book?.sellerContact ?? '');
+    _contactController = TextEditingController(
+      text: book?.sellerContact ?? widget.sellerContact,
+    );
 
     _selectedCondition = book?.condition ?? 'Like new';
     _selectedStatus = book?.status ?? 'Available';

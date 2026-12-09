@@ -9,6 +9,7 @@ class MyListingsScreen extends StatelessWidget {
   final ValueChanged<Book> onAddListing;
   final ValueChanged<Book> onUpdateListing;
   final ValueChanged<String> onDeleteListing;
+  final String sellerContact;
 
   const MyListingsScreen({
     super.key,
@@ -16,6 +17,7 @@ class MyListingsScreen extends StatelessWidget {
     required this.onAddListing,
     required this.onUpdateListing,
     required this.onDeleteListing,
+    required this.sellerContact,
   });
 
   static const String currentUser = 'Nurin Arissa';
@@ -32,8 +34,11 @@ class MyListingsScreen extends StatelessWidget {
     final result = await Navigator.push<Book>(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            AddEditListingScreen(books: books, existingBook: existingBook),
+        builder: (context) => AddEditListingScreen(
+          books: books,
+          existingBook: existingBook,
+          sellerContact: sellerContact,
+        ),
       ),
     );
 

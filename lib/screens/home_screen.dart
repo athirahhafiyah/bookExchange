@@ -41,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Book Exchange'),
+        title: const Text('Home'),
         centerTitle: true,
         backgroundColor: const Color(0xFFCB7087),
         foregroundColor: Colors.white,
