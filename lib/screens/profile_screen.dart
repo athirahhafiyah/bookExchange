@@ -7,12 +7,14 @@ class ProfileScreen extends StatefulWidget {
   final List<Book> books;
   final String sellerContact;
   final ValueChanged<String> onContactChanged;
+  final ValueChanged<String> onNameChanged; // AJ ALEYA TAMBAH SINI
 
   const ProfileScreen({
     super.key,
     required this.books,
     required this.sellerContact,
     required this.onContactChanged,
+    required this.onNameChanged, // SINI AJ
   });
 
   static const String currentUser = 'Nurin Arissa';
@@ -141,6 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
       });
 
+      widget.onNameChanged(_nickname); // SINI JUGAK AJ
       widget.onContactChanged(_contactCtrl.text.trim());
     }
   }

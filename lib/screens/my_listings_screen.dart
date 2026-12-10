@@ -10,6 +10,7 @@ class MyListingsScreen extends StatelessWidget {
   final ValueChanged<Book> onUpdateListing;
   final ValueChanged<String> onDeleteListing;
   final String sellerContact;
+  final String currentUser;
 
   const MyListingsScreen({
     super.key,
@@ -18,14 +19,13 @@ class MyListingsScreen extends StatelessWidget {
     required this.onUpdateListing,
     required this.onDeleteListing,
     required this.sellerContact,
+    required this.currentUser,
   });
 
-  static const String currentUser = 'Nurin Arissa';
-
-  // Get only books belonging to the current user
   List<Book> get myBooks {
     return books.where((book) {
-      return book.sellerName.trim().toLowerCase() == currentUser.toLowerCase();
+      return book.sellerName.trim().toLowerCase() ==
+          currentUser.trim().toLowerCase();
     }).toList();
   }
 
@@ -38,6 +38,7 @@ class MyListingsScreen extends StatelessWidget {
           books: books,
           existingBook: existingBook,
           sellerContact: sellerContact,
+          currentUser: currentUser,
         ),
       ),
     );

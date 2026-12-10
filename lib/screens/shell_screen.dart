@@ -14,8 +14,22 @@ class ShellScreen extends StatefulWidget {
 
 class _ShellScreenState extends State<ShellScreen> {
   int _tab = 0;
+  String _currentUser = 'Nurin Arissa'; // SINI SHERIL
   final List<Book> _books = List.of(sampleBooks);
   String _sellerContact = '';
+
+  void _updateUserName(String name) {
+    final oldName = _currentUser;
+    setState(() {
+      for (int i = 0; i < _books.length; i++) {
+        if (_books[i].sellerName.trim().toLowerCase() ==
+            oldName.trim().toLowerCase()) {
+          _books[i] = _books[i].copyWith(sellerName: name);
+        }
+      }
+      _currentUser = name;
+    });
+  }
 
   void _updateSellerContact(String contact) {
     setState(() {
@@ -74,6 +88,7 @@ class _ShellScreenState extends State<ShellScreen> {
             onBookTap: _openBookDetails,
           ),
           MyListingsScreen(
+            currentUser: _currentUser, // SINI JUGAK SHERIL
             books: _books,
             sellerContact: _sellerContact,
             onAddListing: _addListing,
@@ -81,6 +96,7 @@ class _ShellScreenState extends State<ShellScreen> {
             onDeleteListing: _deleteListing,
           ),
           ProfileScreen(
+            onNameChanged: _updateUserName, // AND SINI JUGAK
             books: _books,
             sellerContact: _sellerContact,
             onContactChanged: _updateSellerContact,

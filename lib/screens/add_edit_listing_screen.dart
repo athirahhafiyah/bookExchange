@@ -6,12 +6,14 @@ class AddEditListingScreen extends StatefulWidget {
   final List<Book> books;
   final Book? existingBook;
   final String sellerContact;
+  final String currentUser;
 
   const AddEditListingScreen({
     super.key,
     required this.books,
     this.existingBook,
     required this.sellerContact,
+    required this.currentUser,
   });
 
   @override
@@ -21,13 +23,11 @@ class AddEditListingScreen extends StatefulWidget {
 class _AddEditListingScreenState extends State<AddEditListingScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  static const String currentUser = 'Nurin Arissa';
-
-  late final TextEditingController _titleController;
-  late final TextEditingController _categoryController;
-  late final TextEditingController _descriptionController;
-  late final TextEditingController _priceController;
-  late final TextEditingController _contactController;
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _categoryController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
+  final TextEditingController _contactController = TextEditingController();
 
   String _selectedCondition = 'Like new';
   String _selectedStatus = 'Available';
@@ -38,24 +38,14 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
   void initState() {
     super.initState();
 
-    // Fill the form with existing book details when editing
+    // Fill the form
     final book = widget.existingBook;
 
-    _titleController = TextEditingController(text: book?.title ?? '');
-
-    _categoryController = TextEditingController(text: book?.category ?? '');
-
-    _descriptionController = TextEditingController(
-      text: book?.description ?? '',
-    );
-
-    _priceController = TextEditingController(
-      text: book?.price.toString() ?? '',
-    );
-
-    _contactController = TextEditingController(
-      text: book?.sellerContact ?? widget.sellerContact,
-    );
+    _titleController.text = book?.title ?? '';
+    _categoryController.text = book?.category ?? '';
+    _descriptionController.text = book?.description ?? '';
+    _priceController.text = book?.price.toString() ?? '';
+    _contactController.text = book?.sellerContact ?? widget.sellerContact;
 
     _selectedCondition = book?.condition ?? 'Like new';
     _selectedStatus = book?.status ?? 'Available';
@@ -84,7 +74,8 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
       final sameTitle = book.title.trim().toLowerCase() == enteredTitle;
 
       final sameSeller =
-          book.sellerName.trim().toLowerCase() == currentUser.toLowerCase();
+          book.sellerName.trim().toLowerCase() ==
+          widget.currentUser.trim().toLowerCase();
 
       final isDifferentBook = book.bookID != widget.existingBook?.bookID;
 
@@ -115,7 +106,7 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
       condition: _selectedCondition,
       status: _selectedStatus,
       price: double.parse(_priceController.text.trim()),
-      sellerName: currentUser,
+      sellerName: widget.currentUser,
       sellerContact: _contactController.text.trim(),
       isFavorite: existingBook?.isFavorite ?? false,
     );
@@ -140,7 +131,6 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
 
         child: Form(
           key: _formKey,
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -168,12 +158,12 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
                 controller: _categoryController,
                 decoration: const InputDecoration(
                   labelText: 'Category',
-                  hintText: 'e.g. Programming',
+                  hintText: 'e.g. Programming, Mathematics',
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter the book category.';
+                    return 'Please enter the book category.'; // check empty input book category
                   }
                   return null;
                 },
@@ -191,7 +181,7 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a description.';
+                    return 'Please enter a description.'; // check empty input for desc
                   }
                   return null;
                 },
@@ -212,13 +202,8 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
                     child: Text(condition),
                   );
                 }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      _selectedCondition = value;
-                    });
-                  }
-                },
+                onChanged: (value) =>
+                    setState(() => _selectedCondition = value!),
               ),
 
               const SizedBox(height: 16),
@@ -236,7 +221,7 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter the book price.';
+                    return 'Please enter the book price.'; // check empty input for the price
                   }
 
                   final price = double.tryParse(value.trim());
@@ -261,9 +246,26 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter your contact details.';
+                  final contact = value?.trim() ?? '';
+                  if (contact.isEmpty) {
+                    return 'Please enter your contact details'; // check empty input for contact details
                   }
+
+                  // Check email format
+                  final emailPattern = RegExp(
+                    r'^[\w.-]+@([\w-]+\.)+[a-zA-Z]{2,}$',
+                  );
+
+                  // Check phone number format (Malaysia usually 10 to 11 digits)
+                  final phonePattern = RegExp(
+                    r'^(01[0-9]{8,9}|011[0-9]{8}|601[0-9]{8,9}|6011[0-9]{8})$',
+                  );
+
+                  if (!emailPattern.hasMatch(contact) &&
+                      !phonePattern.hasMatch(contact)) {
+                    return 'Enter a valid email or phone number.';
+                  }
+
                   return null;
                 },
               ),
@@ -280,13 +282,7 @@ class _AddEditListingScreenState extends State<AddEditListingScreen> {
                 items: ['Available', 'Sold'].map((status) {
                   return DropdownMenuItem(value: status, child: Text(status));
                 }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      _selectedStatus = value;
-                    });
-                  }
-                },
+                onChanged: (value) => setState(() => _selectedStatus = value!),
               ),
 
               const SizedBox(height: 24),
