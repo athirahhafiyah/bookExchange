@@ -5,6 +5,10 @@ import 'package:book_exchange/screens/my_listings_screen.dart';
 import 'package:book_exchange/screens/profile_screen.dart';
 import 'package:book_exchange/screens/book_details_screen.dart';
 
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
 
@@ -14,12 +18,73 @@ class ShellScreen extends StatefulWidget {
 
 class _ShellScreenState extends State<ShellScreen> {
   int _tab = 0;
-  String _currentUser = 'Nurin Arissa'; // SINI SHERIL
-  final List<Book> _books = List.of(sampleBooks);
+  String _currentUser = 'Nurin Arissa';
+  List<Book> _books = List.of(sampleBooks);
+  List<Book> _soldBooks = [];
   String _sellerContact = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBooks();
+  }
+
+  Future<void> _loadBooks() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final savedBooks = prefs.getString('books');
+    final savedSoldBooks = prefs.getString('soldBooks');
+
+    if (!mounted) return;
+
+    setState(() {
+      if (savedBooks != null) {
+        final List<dynamic> decodedBooks = jsonDecode(savedBooks);
+
+        _books = decodedBooks
+            .map((book) => Book.fromJson(Map<String, dynamic>.from(book)))
+            .toList();
+      }
+
+      if (savedSoldBooks != null) {
+        final List<dynamic> decodedSoldBooks = jsonDecode(savedSoldBooks);
+
+        _soldBooks = decodedSoldBooks
+            .map((book) => Book.fromJson(Map<String, dynamic>.from(book)))
+            .toList();
+      }
+    });
+
+    if (savedBooks == null) {
+      await _saveBooks();
+    }
+
+    debugPrint('Books loaded: ${_books.length}');
+    debugPrint('Sold books loaded: ${_soldBooks.length}');
+  }
+
+  Future<void> _saveBooks() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final encodedBooks = jsonEncode(
+      _books.map((book) => book.toJson()).toList(),
+    );
+
+    final success = await prefs.setString('books', encodedBooks);
+
+    final encodedSoldBooks = jsonEncode(
+      _soldBooks.map((book) => book.toJson()).toList(),
+    );
+
+    final soldSuccess = await prefs.setString('soldBooks', encodedSoldBooks);
+
+    debugPrint('Book saved: $success');
+    debugPrint('Number of books saved: ${_books.length}');
+  }
 
   void _updateUserName(String name) {
     final oldName = _currentUser;
+
     setState(() {
       for (int i = 0; i < _books.length; i++) {
         if (_books[i].sellerName.trim().toLowerCase() ==
@@ -27,8 +92,18 @@ class _ShellScreenState extends State<ShellScreen> {
           _books[i] = _books[i].copyWith(sellerName: name);
         }
       }
+
+      for (int i = 0; i < _soldBooks.length; i++) {
+        if (_soldBooks[i].sellerName.trim().toLowerCase() ==
+            oldName.trim().toLowerCase()) {
+          _soldBooks[i] = _soldBooks[i].copyWith(sellerName: name);
+        }
+      }
+
       _currentUser = name;
     });
+
+    _saveBooks();
   }
 
   void _updateSellerContact(String contact) {
@@ -46,12 +121,16 @@ class _ShellScreenState extends State<ShellScreen> {
         );
       }
     });
+
+    _saveBooks();
   }
 
   void _addListing(Book newBook) {
     setState(() {
       _books.add(newBook);
     });
+
+    _saveBooks();
   }
 
   void _updateListing(Book updatedBook) {
@@ -60,13 +139,29 @@ class _ShellScreenState extends State<ShellScreen> {
       if (index != -1) {
         _books[index] = updatedBook;
       }
+
+      if (updatedBook.status.trim().toLowerCase() == 'sold') {
+        final soldIndex = _soldBooks.indexWhere(
+          (b) => b.bookID == updatedBook.bookID,
+        );
+
+        if (soldIndex == -1) {
+          _soldBooks.add(updatedBook);
+        } else {
+          _soldBooks[soldIndex] = updatedBook;
+        }
+      }
     });
+
+    _saveBooks();
   }
 
   void _deleteListing(String bookID) {
     setState(() {
       _books.removeWhere((b) => b.bookID == bookID);
     });
+
+    _saveBooks();
   }
 
   void _openBookDetails(Book book) {
@@ -88,7 +183,7 @@ class _ShellScreenState extends State<ShellScreen> {
             onBookTap: _openBookDetails,
           ),
           MyListingsScreen(
-            currentUser: _currentUser, // SINI JUGAK SHERIL
+            currentUser: _currentUser,
             books: _books,
             sellerContact: _sellerContact,
             onAddListing: _addListing,
@@ -96,8 +191,9 @@ class _ShellScreenState extends State<ShellScreen> {
             onDeleteListing: _deleteListing,
           ),
           ProfileScreen(
-            onNameChanged: _updateUserName, // AND SINI JUGAK
+            onNameChanged: _updateUserName,
             books: _books,
+            soldBooks: _soldBooks,
             sellerContact: _sellerContact,
             onContactChanged: _updateSellerContact,
           ),

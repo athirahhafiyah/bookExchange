@@ -7,14 +7,16 @@ class ProfileScreen extends StatefulWidget {
   final List<Book> books;
   final String sellerContact;
   final ValueChanged<String> onContactChanged;
-  final ValueChanged<String> onNameChanged; // AJ ALEYA TAMBAH SINI
+  final ValueChanged<String> onNameChanged;
+  final List<Book> soldBooks;
 
   const ProfileScreen({
     super.key,
     required this.books,
     required this.sellerContact,
     required this.onContactChanged,
-    required this.onNameChanged, // SINI AJ
+    required this.onNameChanged,
+    required this.soldBooks,
   });
 
   static const String currentUser = 'Nurin Arissa';
@@ -36,14 +38,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nicknameCtrl = TextEditingController();
   final _matricNoCtrl = TextEditingController();
   final _contactCtrl = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
   bool _editing = false;
 
   int _ringIndex = 0;
+
   final _ringColors = [
-    const Color(0xFFCB7087), // Dusty Rose
-    const Color(0xFF8DB8A5), // Sage Green
-    const Color(0xFF9B9BCB), // Muted Lavender
+    const Color(0xFFCB7087),
+    const Color(0xFF8DB8A5),
+    const Color(0xFF9B9BCB),
   ];
+
   @override
   void initState() {
     super.initState();
@@ -68,11 +75,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   int get _listedCount => myBooks.length;
 
-  int get _soldCount {
-    return myBooks
-        .where((book) => book.status.trim().toLowerCase() == 'sold')
-        .length;
+  List<Book> get mySoldBooks {
+    return widget.soldBooks.where((book) {
+      return book.sellerName.trim().toLowerCase() ==
+          _nickname.trim().toLowerCase();
+    }).toList();
   }
+
+  int get _soldCount => mySoldBooks.length;
 
   int get _availableCount {
     return myBooks
@@ -81,13 +91,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   double get _soldBooksValue {
-    return myBooks
-        .where((book) => book.status.trim().toLowerCase() == 'sold')
-        .fold(0.0, (total, book) => total + book.price);
+    return mySoldBooks.fold(0.0, (total, book) => total + book.price);
   }
 
   Future<void> _showEditDialog() async {
-    // Load current values into the text fields before opening
     _nicknameCtrl.text = _nickname;
     _matricNoCtrl.text = _matricNo;
     _contactCtrl.text = widget.sellerContact;
@@ -96,37 +103,78 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Edit Profile'),
+
         content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _nicknameCtrl,
-                decoration: const InputDecoration(labelText: 'Nickname'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _matricNoCtrl,
-                decoration: const InputDecoration(labelText: 'Matric No.'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _contactCtrl,
-                decoration: const InputDecoration(labelText: 'Contact Details'),
-              ),
-            ],
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: _nicknameCtrl,
+                  decoration: const InputDecoration(labelText: 'Nickname'),
+                ),
+
+                const SizedBox(height: 12),
+
+                TextField(
+                  controller: _matricNoCtrl,
+                  decoration: const InputDecoration(labelText: 'Matric No.'),
+                ),
+
+                const SizedBox(height: 12),
+
+                TextFormField(
+                  controller: _contactCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Contact Details',
+                  ),
+                  validator: (value) {
+                    final contact = value?.trim() ?? '';
+
+                    if (contact.isEmpty) {
+                      return 'Please enter your contact details';
+                    }
+
+                    // Check email format
+                    final emailPattern = RegExp(
+                      r'^[\w.-]+@([\w-]+\.)+[a-zA-Z]{2,}$',
+                    );
+
+                    // Check Malaysian phone number format
+                    // Only digits are allowed (no hyphens or spaces)
+                    final phonePattern = RegExp(
+                      r'^(01[0-9]{8,9}|011[0-9]{8}|601[0-9]{8,9}|6011[0-9]{8})$',
+                    );
+
+                    if (!emailPattern.hasMatch(contact) &&
+                        !phonePattern.hasMatch(contact)) {
+                      return 'Enter a valid email or phone number.';
+                    }
+
+                    return null;
+                  },
+                ),
+              ],
+            ),
           ),
         ),
+
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancel'),
           ),
+
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFCB7087),
             ),
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              if (_formKey.currentState!.validate()) {
+                Navigator.pop(context, true);
+              }
+            },
             child: const Text('Save'),
           ),
         ],
@@ -138,12 +186,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (_nicknameCtrl.text.trim().isNotEmpty) {
           _nickname = _nicknameCtrl.text.trim();
         }
+
         if (_matricNoCtrl.text.trim().isNotEmpty) {
           _matricNo = _matricNoCtrl.text.trim();
         }
       });
 
-      widget.onNameChanged(_nickname); // SINI JUGAK AJ
+      widget.onNameChanged(_nickname);
       widget.onContactChanged(_contactCtrl.text.trim());
     }
   }
@@ -167,7 +216,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Profile icon
                 GestureDetector(
                   onDoubleTap: () =>
                       setState(() => _ringIndex = (_ringIndex + 1) % 3),
@@ -185,7 +233,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 const SizedBox(width: 16),
 
-                // Profile header
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -196,7 +243,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
+
                       const SizedBox(height: 6),
+
                       Text(
                         _matricNo,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -204,7 +253,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           fontWeight: FontWeight.normal,
                         ),
                       ),
+
                       const SizedBox(height: 6),
+
                       Text(
                         widget.sellerContact.isEmpty
                             ? 'No contact details added'
@@ -231,19 +282,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   count: _listedCount.toString(),
                   icon: Icons.library_books,
                 ),
+
                 const SizedBox(width: 12),
+
                 _buildStatCard(
                   label: 'Available Books',
                   count: _availableCount.toString(),
                   icon: Icons.check_circle,
                 ),
+
                 const SizedBox(width: 12),
+
                 _buildStatCard(
                   label: 'Sold Books',
                   count: _soldCount.toString(),
                   icon: Icons.sell,
                 ),
+
                 const SizedBox(width: 12),
+
                 _buildStatCard(
                   label: 'Value of Sold Books',
                   count: 'RM ${_soldBooksValue.toStringAsFixed(2)}',
@@ -303,12 +360,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           children: [
             Icon(icon, color: Colors.pink, size: 24),
+
             const SizedBox(height: 8),
+
             Text(
               count,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
+
             const SizedBox(height: 2),
+
             Text(
               label,
               style: TextStyle(

@@ -48,6 +48,38 @@ class Book {
       isFavorite: isFavorite ?? this.isFavorite,
     );
   }
+
+  //Convert book object into JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'bookID': bookID,
+      'title': title,
+      'category': category,
+      'description': description,
+      'condition': condition,
+      'status': status,
+      'price': price,
+      'sellerName': sellerName,
+      'sellerContact': sellerContact,
+      'isFavourite': isFavorite,
+    };
+  }
+
+  // Convert JSON back into book object
+  factory Book.fromJson(Map<String, dynamic> json) {
+    return Book(
+      bookID: json['bookID'],
+      title: json['title'],
+      category: json['category'],
+      description: json['description'],
+      condition: json['condition'],
+      status: json['status'],
+      price: (json['price'] as num).toDouble(),
+      sellerName: json['sellerName'],
+      sellerContact: json['sellerContact'],
+      isFavorite: json['isFavourite'] ?? false,
+    );
+  }
 }
 
 const List<Book> sampleBooks = [
