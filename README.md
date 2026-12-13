@@ -1,6 +1,25 @@
 # 📚 Book Exchange
 
-## Features Checklist
+## A. How to run the Application
+* Flutter app must already be installed and an emulator or physical device connected.
+
+1. Clone the repository:
+   git clone https://github.com/athirahhafiyah/bookExchange.git
+
+2. Navigate to the project folder:
+   cd bookExchange
+
+3. Install dependencies:
+   flutter pub get
+
+4. Run the application (on Android emulator or connected device):
+   flutter run
+
+5. Alternatively, run the application using Google Chrome:
+   flutter run -d chrome
+
+
+## B. Features Checklist
 
 ### Core Features
 
