@@ -51,3 +51,12 @@
 - ✅ **E3 – Stats Card**
 
 - ✅ **E6 – Copy Item Details to Clipboard**
+
+## Team Contributions
+
+| Member Name | Matric No. | Files / Screens | Key Features Built |
+| :--- | :--- | :--- | :--- |
+| **Nur Athirah Hafiyah binti Ahmad Hamidi** | 2316770 | `home_screen.dart`, `condition_badge.dart` | Home catalog feed, title/category search bar, `FilterChip` for favourites, `DropdownButton` condition filter, `ConditionBadge` widget, and favourite toggling (E1) |
+| **Sharifah Sheril Damia binti Syed Izzuddin** | 2315926 | `shell_screen.dart`, `main.dart`, `book.dart` | Bottom navigation bar, shared state across the screen, saving/loading books locally (`SharedPreferences`), `Book` data model, and sample textbooks |
+| **Nur Aleya Syafiqah binti Mohd Nazri** | 2316604 | `add_edit_listing_screen.dart`, `my_listings_screen.dart` | Add and edit textbook listing form with input validation, and My Listings screen to view, edit, or delete posted books |
+| **Nur Athirah binti Janizan** | 2313190 | `profile_screen.dart`, `about_screen.dart`, `book_details_screen.dart` | Student profile screen with live book/sales stats (E3), avatar ring double-tap gesture, `Edit Profile` dialog, Book Details screen with one-tap clipboard copy (E6), and About screen |
