@@ -69,7 +69,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   List<Book> get myBooks {
     return widget.books.where((book) {
-      return book.sellerName.trim().toLowerCase() == 'nurin arissa';
+      return book.sellerName.trim().toLowerCase() ==
+          _nickname.trim().toLowerCase();
     }).toList();
   }
 
