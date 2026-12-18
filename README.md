@@ -30,7 +30,7 @@
 | Nur Athirah Hafiyah |  Home screen, search bar, condition filter, favourites | https://youtu.be/7-IafkiXGAM |
 | Nur Aleya Syafiqah| add form + validation | <youtube link> |
 | Sheril Damia| edit + delete with confirm | <youtube link> |
-| Nur Athirah Jasnizan| search/filter + twist + restart | <youtube link> |
+| Nur Athirah Jasnizan| Navigation, Data Persistence & User Profile Features | https://youtu.be/Ap3a44muop0 |
 
 ## C. Features Checklist
 
