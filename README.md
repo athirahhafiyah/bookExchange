@@ -29,7 +29,7 @@
 |---|---|---|
 | Nur Athirah Hafiyah |  Home screen, search bar, condition filter, favourites | https://youtu.be/7-IafkiXGAM |
 | Nur Aleya Syafiqah| add form + validation | <youtube link> |
-| Sheril Damia| edit + delete with confirm | <youtube link> |
+| Sheril Damia| Book Details Page, E6 - One Tap Detail Copy | https://youtu.be/67wLA2sOKx8 |
 | Nur Athirah Jasnizan| Navigation, Data Persistence & User Profile Features | https://youtu.be/Ap3a44muop0 |
 
 ## C. Features Checklist
